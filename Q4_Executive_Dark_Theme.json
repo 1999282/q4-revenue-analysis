@@ -1,0 +1,40 @@
+{
+    "name": "Q4 Executive Dark",
+    "dataColors": [
+        "#00D4AA",
+        "#4ECDC4",
+        "#FF6B6B",
+        "#FFE66D",
+        "#A78BFA",
+        "#F97316",
+        "#38BDF8",
+        "#FB7185",
+        "#34D399",
+        "#FBBF24"
+    ],
+    "background": "#0D1117",
+    "foreground": "#E6EDF3",
+    "tableAccent": "#00D4AA",
+    "textClasses": {
+        "callout": {
+            "fontSize": 28,
+            "fontFace": "Segoe UI Semibold",
+            "color": "#00D4AA"
+        },
+        "title": {
+            "fontSize": 14,
+            "fontFace": "Segoe UI Semibold",
+            "color": "#E6EDF3"
+        },
+        "header": {
+            "fontSize": 12,
+            "fontFace": "Segoe UI Semibold",
+            "color": "#E6EDF3"
+        },
+        "label": {
+            "fontSize": 10,
+            "fontFace": "Segoe UI",
+            "color": "#8B949E"
+        }
+    }
+}

@@ -1,0 +1,262 @@
+﻿
+======================================================================
+  QUERY 1: Quarterly Performance ΓÇö Revenue vs Profit Margin
+======================================================================
+
+SQL:
+SELECT 
+        CASE 
+            WHEN SUBSTR(order_date, 1, 2) IN ('01','02','03') THEN SUBSTR(order_date, 7, 2) || '-Q1'
+            WHEN SUBSTR(order_date, 1, 2) IN ('04','05','06') THEN SUBSTR(order_date, 7, 2) || '-Q2'
+            WHEN SUBSTR(order_date, 1, 2) IN ('07','08','09') THEN SUBSTR(order_date, 7, 2) || '-Q3'
+            ELSE SUBSTR(order_date, 7, 2) || '-Q4'
+        END AS quarter,
+        COUNT(*) AS total_orders,
+        ROUND(SUM(revenue), 2) AS total_revenue,
+        ROUND(SUM(profit), 2) AS total_profit,
+        ROUND(SUM(profit) * 100.0 / SUM(revenue), 2) AS profit_margin_pct,
+        ROUND(SUM(revenue) / COUNT(*), 2) AS avg_order_value
+    FROM sales
+    GROUP BY quarter
+    ORDER BY quarter
+
+Results:
+  quarter              | total_orders         | total_revenue        | total_profit         | profit_margin_pct    | avg_order_value     
+  ------------------------------------------------------------------------------------------------------------------------------------
+  23-Q1                | 15520                | $11,034,564.44       | $2,461,734.60        | $22.31               | $710.99             
+  23-Q2                | 19436                | $13,884,013.74       | $3,073,578.36        | $22.14               | $714.35             
+  23-Q3                | 18943                | $13,518,012.68       | $2,976,689.60        | $22.02               | $713.62             
+  23-Q4                | 45908                | $32,318,781.80       | $7,166,959.43        | $22.18               | $703.99             
+  24-Q1                | 15721                | $11,386,883.10       | $2,530,694.06        | $22.22               | $724.31             
+  24-Q2                | 19388                | $13,868,467.20       | $3,080,852.09        | $22.21               | $715.31             
+  24-Q3                | 19132                | $13,643,435.40       | $3,017,671.93        | $22.12               | $713.12             
+  24-Q4                | 45952                | $32,753,586.57       | $7,240,428.06        | $22.11               | $712.78             
+
+
+======================================================================
+  QUERY 2: Q4 Revenue by Category ΓÇö What Drives the Spike?
+======================================================================
+
+SQL:
+SELECT 
+        category,
+        CASE 
+            WHEN SUBSTR(order_date, 1, 2) IN ('10','11','12') THEN 'Q4'
+            ELSE 'Q1-Q3'
+        END AS period,
+        COUNT(*) AS orders,
+        ROUND(SUM(revenue), 2) AS total_revenue,
+        ROUND(SUM(profit), 2) AS total_profit,
+        ROUND(SUM(profit) * 100.0 / SUM(revenue), 2) AS margin_pct,
+        ROUND(SUM(revenue) / COUNT(*), 2) AS aov
+    FROM sales
+    GROUP BY category, period
+    ORDER BY category, period
+
+Results:
+  category             | period               | orders               | total_revenue        | total_profit         | margin_pct           | aov                 
+  ----------------------------------------------------------------------------------------------------------------------------------------------------------
+  Accessories          | Q1-Q3                | 19521                | $5,513,019.90        | $1,873,314.00        | $33.98               | $282.41             
+  Accessories          | Q4                   | 16387                | $4,600,234.71        | $1,564,732.28        | $34.01               | $280.72             
+  Clothing & Apparel   | Q1-Q3                | 33457                | $14,651,155.05       | $4,762,295.66        | $32.50               | $437.91             
+  Clothing & Apparel   | Q4                   | 28841                | $12,483,210.25       | $4,064,555.83        | $32.56               | $432.83             
+  Electronics          | Q1-Q3                | 27775                | $31,119,192.57       | $4,371,430.74        | $14.05               | $1,120.40           
+  Electronics          | Q4                   | 23455                | $26,366,505.49       | $3,693,683.18        | $14.01               | $1,124.13           
+  Home & Furniture     | Q1-Q3                | 27387                | $26,052,009.04       | $6,134,180.24        | $23.55               | $951.25             
+  Home & Furniture     | Q4                   | 23177                | $21,622,417.92       | $5,084,416.20        | $23.51               | $932.93             
+
+
+======================================================================
+  QUERY 3: Q4 Revenue by Region ΓÇö Who Benefits Most?
+======================================================================
+
+SQL:
+SELECT 
+        region,
+        CASE 
+            WHEN SUBSTR(order_date, 1, 2) IN ('10','11','12') THEN 'Q4'
+            ELSE 'Q1-Q3'
+        END AS period,
+        COUNT(*) AS orders,
+        ROUND(SUM(revenue), 2) AS total_revenue,
+        ROUND(SUM(profit) * 100.0 / SUM(revenue), 2) AS margin_pct,
+        ROUND(SUM(revenue) / COUNT(*), 2) AS aov
+    FROM sales
+    GROUP BY region, period
+    ORDER BY region, period
+
+Results:
+  region               | period               | orders               | total_revenue        | margin_pct           | aov                 
+  ------------------------------------------------------------------------------------------------------------------------------------
+  Centre               | Q1-Q3                | 26737                | $19,598,681.40       | $22.42               | $733.02             
+  Centre               | Q4                   | 22866                | $16,483,212.94       | $22.45               | $720.86             
+  East                 | Q1-Q3                | 30888                | $24,528,981.04       | $20.49               | $794.13             
+  East                 | Q4                   | 26146                | $20,451,067.18       | $20.51               | $782.19             
+  South                | Q1-Q3                | 20494                | $13,577,372.04       | $23.63               | $662.50             
+  South                | Q4                   | 17441                | $11,525,588.60       | $23.51               | $660.83             
+  West                 | Q1-Q3                | 30021                | $19,630,342.08       | $22.99               | $653.89             
+  West                 | Q4                   | 25407                | $16,612,499.65       | $22.88               | $653.86             
+
+
+======================================================================
+  QUERY 4: South Region Category Mix vs East (Top Region)
+======================================================================
+
+SQL:
+SELECT 
+        region,
+        category,
+        COUNT(*) AS orders,
+        ROUND(SUM(revenue), 2) AS revenue,
+        ROUND(SUM(profit) * 100.0 / SUM(revenue), 2) AS margin_pct,
+        ROUND(SUM(revenue) / COUNT(*), 2) AS aov
+    FROM sales
+    WHERE region IN ('South', 'East')
+    GROUP BY region, category
+    ORDER BY region, revenue DESC
+
+Results:
+  region               | category             | orders               | revenue              | margin_pct           | aov                 
+  ------------------------------------------------------------------------------------------------------------------------------------
+  East                 | Electronics          | 20248                | $22,665,677.70       | $14.07               | $1,119.40           
+  East                 | Home & Furniture     | 14642                | $13,806,965.50       | $23.41               | $942.97             
+  East                 | Clothing & Apparel   | 14765                | $6,401,512.65        | $32.54               | $433.56             
+  East                 | Accessories          | 7379                 | $2,105,892.37        | $34.02               | $285.39             
+  South                | Home & Furniture     | 9390                 | $8,888,802.44        | $23.65               | $946.62             
+  South                | Electronics          | 7145                 | $7,982,144.28        | $13.95               | $1,117.17           
+  South                | Clothing & Apparel   | 14286                | $6,247,010.82        | $32.49               | $437.28             
+  South                | Accessories          | 7114                 | $1,985,003.10        | $33.93               | $279.03             
+
+
+======================================================================
+  QUERY 5: Top 10 Sub-Categories by Revenue
+======================================================================
+
+SQL:
+SELECT 
+        sub_category,
+        category,
+        COUNT(*) AS orders,
+        ROUND(SUM(revenue), 2) AS total_revenue,
+        ROUND(SUM(profit), 2) AS total_profit,
+        ROUND(SUM(profit) * 100.0 / SUM(revenue), 2) AS margin_pct,
+        ROUND(SUM(revenue) / COUNT(*), 2) AS aov
+    FROM sales
+    GROUP BY sub_category
+    ORDER BY total_revenue DESC
+    LIMIT 10
+
+Results:
+  sub_category         | category             | orders               | total_revenue        | total_profit         | margin_pct           | aov                 
+  ----------------------------------------------------------------------------------------------------------------------------------------------------------
+  Bedding              | Home & Furniture     | 10171                | $13,042,783.30       | $3,068,113.04        | $23.52               | $1,282.35           
+  Laptops              | Electronics          | 8656                 | $12,358,319.81       | $1,726,382.83        | $13.97               | $1,427.72           
+  Smartphones          | Electronics          | 8442                 | $10,904,335.31       | $1,535,723.81        | $14.08               | $1,291.68           
+  Furniture            | Home & Furniture     | 10096                | $9,697,778.92        | $2,281,148.34        | $23.52               | $960.56             
+  Wearables            | Electronics          | 8563                 | $9,216,507.48        | $1,293,256.90        | $14.03               | $1,076.32           
+  Kitchenware          | Home & Furniture     | 10091                | $9,117,341.17        | $2,150,176.97        | $23.58               | $903.51             
+  Home Appliances      | Electronics          | 8360                 | $8,638,544.88        | $1,208,198.78        | $13.99               | $1,033.32           
+  Tablets              | Electronics          | 8557                 | $8,373,830.76        | $1,175,512.12        | $14.04               | $978.59             
+  Home Decor           | Home & Furniture     | 10165                | $8,070,216.82        | $1,895,514.27        | $23.49               | $793.92             
+  TVs & Audio          | Electronics          | 8652                 | $7,994,159.82        | $1,126,039.48        | $14.09               | $923.97             
+
+
+======================================================================
+  QUERY 6: Bottom 5 Sub-Categories by Profit Margin
+======================================================================
+
+SQL:
+SELECT 
+        sub_category,
+        category,
+        COUNT(*) AS orders,
+        ROUND(SUM(revenue), 2) AS total_revenue,
+        ROUND(SUM(profit), 2) AS total_profit,
+        ROUND(SUM(profit) * 100.0 / SUM(revenue), 2) AS margin_pct
+    FROM sales
+    GROUP BY sub_category
+    ORDER BY margin_pct ASC
+    LIMIT 5
+
+Results:
+  sub_category         | category             | orders               | total_revenue        | total_profit         | margin_pct          
+  ------------------------------------------------------------------------------------------------------------------------------------
+  Laptops              | Electronics          | 8656                 | $12,358,319.81       | $1,726,382.83        | $13.97              
+  Home Appliances      | Electronics          | 8360                 | $8,638,544.88        | $1,208,198.78        | $13.99              
+  Wearables            | Electronics          | 8563                 | $9,216,507.48        | $1,293,256.90        | $14.03              
+  Tablets              | Electronics          | 8557                 | $8,373,830.76        | $1,175,512.12        | $14.04              
+  Smartphones          | Electronics          | 8442                 | $10,904,335.31       | $1,535,723.81        | $14.08              
+
+
+======================================================================
+  QUERY 7: Monthly Revenue Trend (for Power BI line chart)
+======================================================================
+
+SQL:
+SELECT 
+        '20' || SUBSTR(order_date, 7, 2) || '-' || SUBSTR(order_date, 1, 2) AS year_month,
+        COUNT(*) AS orders,
+        ROUND(SUM(revenue), 2) AS revenue,
+        ROUND(SUM(profit), 2) AS profit,
+        ROUND(SUM(profit) * 100.0 / SUM(revenue), 2) AS margin_pct
+    FROM sales
+    GROUP BY year_month
+    ORDER BY year_month
+
+Results:
+  year_month           | orders               | revenue              | profit               | margin_pct          
+  --------------------------------------------------------------------------------------------------------------
+  2023-01              | 6119                 | $4,379,894.64        | $974,780.12          | $22.26              
+  2023-02              | 3859                 | $2,769,477.21        | $619,228.38          | $22.36              
+  2023-03              | 5542                 | $3,885,192.59        | $867,726.10          | $22.33              
+  2023-04              | 6003                 | $4,347,474.27        | $958,930.58          | $22.06              
+  2023-05              | 6750                 | $4,848,240.62        | $1,071,356.86        | $22.10              
+  2023-06              | 6683                 | $4,688,298.85        | $1,043,290.92        | $22.25              
+  2023-07              | 6313                 | $4,515,605.37        | $996,907.78          | $22.08              
+  2023-08              | 6148                 | $4,379,811.63        | $957,470.81          | $21.86              
+  2023-09              | 6482                 | $4,622,595.68        | $1,022,311.01        | $22.12              
+  2023-10              | 12403                | $8,677,394.98        | $1,933,008.35        | $22.28              
+  2023-11              | 18915                | $13,368,079.89       | $2,953,712.93        | $22.10              
+  2023-12              | 14590                | $10,273,306.93       | $2,280,238.15        | $22.20              
+  2024-01              | 6048                 | $4,367,352.84        | $968,323.27          | $22.17              
+  2024-02              | 3974                 | $2,930,941.45        | $655,968.48          | $22.38              
+  2024-03              | 5699                 | $4,088,588.81        | $906,402.31          | $22.17              
+  2024-04              | 6025                 | $4,263,479.24        | $940,946.64          | $22.07              
+  2024-05              | 6805                 | $4,883,303.43        | $1,089,304.88        | $22.31              
+  2024-06              | 6558                 | $4,721,684.53        | $1,050,600.57        | $22.25              
+  2024-07              | 6205                 | $4,367,652.54        | $965,171.42          | $22.10              
+  2024-08              | 6190                 | $4,429,328.35        | $973,442.63          | $21.98              
+  2024-09              | 6737                 | $4,846,454.51        | $1,079,057.88        | $22.26              
+  2024-10              | 12222                | $8,719,541.99        | $1,930,113.55        | $22.14              
+  2024-11              | 19469                | $13,899,671.91       | $3,062,304.22        | $22.03              
+  2024-12              | 14261                | $10,134,372.67       | $2,248,010.29        | $22.18              
+
+
+======================================================================
+  QUERY 8: Q4 vs Non-Q4 ΓÇö Volume vs Price Decomposition
+======================================================================
+
+SQL:
+SELECT 
+        CASE 
+            WHEN SUBSTR(order_date, 1, 2) IN ('10','11','12') THEN 'Q4'
+            ELSE 'Non-Q4'
+        END AS period,
+        COUNT(*) AS total_orders,
+        ROUND(AVG(quantity), 2) AS avg_quantity,
+        ROUND(AVG(unit_price), 2) AS avg_unit_price,
+        ROUND(AVG(revenue), 2) AS avg_revenue_per_order,
+        ROUND(SUM(revenue), 2) AS total_revenue,
+        ROUND(SUM(profit) * 100.0 / SUM(revenue), 2) AS margin_pct
+    FROM sales
+    GROUP BY period
+
+Results:
+  period               | total_orders         | avg_quantity         | avg_unit_price       | avg_revenue_per_order | total_revenue        | margin_pct          
+  ----------------------------------------------------------------------------------------------------------------------------------------------------------
+  Non-Q4               | 108140               | $1.86                | $383.24              | $715.14              | $77,335,376.56       | $22.16              
+  Q4                   | 91860                | $1.85                | $382.40              | $708.39              | $65,072,368.37       | $22.14              
+
+
+[OK] All 8 SQL queries executed successfully!
+These queries will be included in the portfolio GitHub README.
