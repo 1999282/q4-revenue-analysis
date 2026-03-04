@@ -16,5 +16,6 @@ desktop.ini
 .vscode/
 .idea/
 
-# Large data (keep the cleaned exports)
+# Large data
 raw-data/
+powerbi-data/sales_cleaned.csv
